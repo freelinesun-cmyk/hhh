@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>中国漂移板节 Tier List - 单机版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            touch-action: none; 
+            overflow: hidden; 
+            background: #f0f0f0; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .draggable { 
+            touch-action: none; 
+            user-select: none; 
+            -webkit-user-drag: none; 
+            transition: transform 0.1s ease-out;
+            position: relative;
+        }
+        .dragging {
+            z-index: 1000 !important;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center p-4 min-h-screen">
+    <div class="text-center mb-4">
+        <h1 class="text-xl font-bold text-gray-800">中国漂移板节 Tier List</h1>
+        <p class="text-xs text-gray-500">长按并拖动图片进行排序 (单机版)</p>
+    </div>
+
+    <div id="container" class="relative w-full max-w-[360px] h-[640px] bg-white shadow-2xl rounded-xl overflow-hidden border border-gray-300">
+        <!-- 背景图 -->
+        <img src="https://i0.hdslb.com/bfs/openplatform/ce5a3fdd5826714b83ed00a8cc5d5bb23035af95.png" 
+             class="absolute inset-0 w-full h-full object-fill pointer-events-none" 
+             referrerpolicy="no-referrer">
+        
+        <!-- 素材托盘区 -->
+        <div id="tray" class="absolute bottom-[2%] left-0 w-full h-[22%] px-3 grid grid-cols-6 gap-1.5 items-center z-10">
+            <!-- 图片将由 JS 注入 -->
+        </div>
+    </div>
+
+    <div class="mt-4 text-[10px] text-gray-400">提示：如果图片无法显示，请检查网络连接</div>
+
+    <script>
+        const items = [
+            "https://i0.hdslb.com/bfs/openplatform/7d69fd8eb89c4816fd3c0272746b6697bdfb82f2.jpg",
+            "https://i0.hdslb.com/bfs/openplatform/b16f788c653ec78d1940f8e4a9b654b194709b14.jpg",
+            "https://i0.hdslb.com/bfs/openplatform/e716b64a3161a7adf5e656a6a9aeedefb1a8c769.jpg",
+            "https://i0.hdslb.com/bfs/openplatform/9ff7535e5963dc73a905e6a63ea9c17da31eb50e.jpg",
+            "https://i0.hdslb.com/bfs/openplatform/bd7001db38d027fe6832704f7332f86d90d09c05.jpg",
+            "https://i0.hdslb.com/bfs/openplatform/7ebfec96b9b65c90d1391fc5b312bd406c81f017.jpg",
+            "https://i0.hdslb.com/bfs/openplatform/8deef4932bf4a6e4b4ce5664cec2a14df46d3cce.jpg",
+            "https://i0.hdslb.com/bfs/openplatform/7843b1e155d09da7c43ffed5f317884f8891d1e0.jpg",
+            "https://i0.hdslb.com/bfs/openplatform/722407a94b2759ae3838d08f8e33ac6a99b10fdc.jpg",
+            "https://i0.hdslb.com/bfs/openplatform/246d9ce6b63152f5d8ad6ea04648842e3e696c4e.jpg",
+            "https://i0.hdslb.com/bfs/openplatform/c69d9428b355ad0321bb1d9d0e7480edf230170c.jpg",
+            "https://i0.hdslb.com/bfs/openplatform/591a32d0741b46f98acaf31e005ff45bd7967579.jpg"
+        ];
+
+        const tray = document.getElementById('tray');
+        const container = document.getElementById('container');
+
+        items.forEach((src, i) => {
+            const div = document.createElement('div');
+            div.className = 'draggable aspect-[3/4] shadow-sm rounded overflow-hidden border border-white/80 bg-white';
+            div.style.zIndex = "20";
+            div.innerHTML = `<img src="${src}" class="w-full h-full object-cover pointer-events-none" referrerpolicy="no-referrer">`;
+            tray.appendChild(div);
+
+            makeDraggable(div);
+        });
+
+        function makeDraggable(el) {
+            let active = false;
+            let currentX;
+            let currentY;
+            let initialX;
+            let initialY;
+            let xOffset = 0;
+            let yOffset = 0;
+
+            el.addEventListener("touchstart", dragStart, {passive: false});
+            el.addEventListener("touchend", dragEnd, {passive: false});
+            el.addEventListener("touchmove", drag, {passive: false});
+
+            el.addEventListener("mousedown", dragStart, false);
+            window.addEventListener("mouseup", dragEnd, false);
+            window.addEventListener("mousemove", drag, false);
+
+            function dragStart(e) {
+                if (e.type === "touchstart") {
+                    initialX = e.touches[0].clientX - xOffset;
+                    initialY = e.touches[0].clientY - yOffset;
+                } else {
+                    initialX = e.clientX - xOffset;
+                    initialY = e.clientY - yOffset;
+                }
+
+                if (e.target === el || el.contains(e.target)) {
+                    active = true;
+                    el.classList.add('dragging');
+                }
+            }
+
+            function dragEnd(e) {
+                initialX = currentX;
+                initialY = currentY;
+                active = false;
+                el.classList.remove('dragging');
+                el.style.transform = `translate3d(${xOffset}px, ${yOffset}px, 0) scale(1)`;
+            }
+
+            function drag(e) {
+                if (active) {
+                    e.preventDefault();
+                    
+                    if (e.type === "touchmove") {
+                        currentX = e.touches[0].clientX - initialX;
+                        currentY = e.touches[0].clientY - initialY;
+                    } else {
+                        currentX = e.clientX - initialX;
+                        currentY = e.clientY - initialY;
+                    }
+
+                    xOffset = currentX;
+                    yOffset = currentY;
+
+                    setTranslate(currentX, currentY, el);
+                }
+            }
+
+            function setTranslate(xPos, yPos, el) {
+                el.style.transform = "translate3d(" + xPos + "px, " + yPos + "px, 0) scale(1.2)";
+            }
+        }
+    </script>
+</body>
+</html>
